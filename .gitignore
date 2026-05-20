@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+*.swp
+
+# Xcode
+mac/**/build/
+mac/**/DerivedData/
+mac/**/*.xcuserstate
+mac/**/xcuserdata/
+mac/**/.swiftpm/
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/**/build/
+android/local.properties
+android/**/local.properties
+android/.idea/
+android/captures/
+*.iml
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log

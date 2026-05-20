@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VirtualTouch</string>
+    <string name="accessibility_label">VirtualTouch</string>
+    <string name="accessibility_description">允许 VirtualTouch 在屏幕指定坐标执行远程点击。仅在收到来自 Mac 端的 WebSocket 指令时触发。</string>
+
+    <string name="title_accessibility">Accessibility Service</string>
+    <string name="accessibility_on">已开启</string>
+    <string name="accessibility_off">未开启 — 请在系统设置中开启</string>
+    <string name="open_accessibility">Open Accessibility Settings</string>
+
+    <string name="title_server">WebSocket Server</string>
+    <string name="server_stopped">已停止</string>
+    <string name="start_server">Start</string>
+    <string name="stop_server">Stop</string>
+
+    <string name="title_clients">Connected Clients</string>
+    <string name="clients_count">%1$d 个</string>
+
+    <string name="title_last_tap">Last Tap</string>
+
+    <string name="title_ble">Bluetooth (BLE)</string>
+    <string name="start_ble">Start BLE</string>
+    <string name="stop_ble">Stop BLE</string>
+    <string name="ble_unsupported">该机型不支持 BLE Peripheral</string>
+</resources>

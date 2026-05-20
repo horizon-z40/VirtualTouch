@@ -1,0 +1,41 @@
+name: VirtualTouch
+options:
+  bundleIdPrefix: com.virtualtouch
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: en
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    COMBINE_HIDPI_IMAGES: YES
+
+packages:
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    from: "2.1.0"
+  Starscream:
+    url: https://github.com/daltoniam/Starscream
+    from: "4.0.6"
+
+targets:
+  VirtualTouch:
+    type: application
+    platform: macOS
+    sources:
+      - path: VirtualTouch
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.virtualtouch.mac
+        INFOPLIST_FILE: VirtualTouch/Info.plist
+        CODE_SIGN_ENTITLEMENTS: VirtualTouch/VirtualTouch.entitlements
+        CODE_SIGN_STYLE: Automatic
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        ENABLE_PREVIEWS: YES
+    dependencies:
+      - package: KeyboardShortcuts
+      - package: Starscream
