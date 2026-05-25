@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -32,9 +33,11 @@ class MainActivity : AppCompatActivity() {
             if (ensureBlePermissions()) WsServerService.startBle(this)
         }
         binding.btnBleStop.setOnClickListener { WsServerService.stopBle(this) }
+        binding.btnLocalTap.setOnClickListener { performLocalTap() }
 
         // 初始能力检测
         TapBus.bleSupported = BleGattService.isSupported(this)
+        seedDefaultTapCoordinates()
 
         ensureNotificationPermission()
         WsServerService.start(this)
@@ -64,6 +67,11 @@ class MainActivity : AppCompatActivity() {
 
         binding.tvClients.text = getString(R.string.clients_count, TapBus.clientCount)
         binding.tvLastTap.text = TapBus.lastTap ?: "-"
+        binding.tvScreenSize.text = getString(
+            R.string.screen_size,
+            resources.displayMetrics.widthPixels,
+            resources.displayMetrics.heightPixels
+        )
 
         val bleText = when {
             !TapBus.bleSupported -> getString(R.string.ble_unsupported)
@@ -71,6 +79,54 @@ class MainActivity : AppCompatActivity() {
             else -> TapBus.bleState
         }
         binding.tvBle.text = bleText
+    }
+
+    private fun seedDefaultTapCoordinates() {
+        val metrics = resources.displayMetrics
+        if (binding.inputTapX.text.isNullOrBlank()) {
+            binding.inputTapX.setText((metrics.widthPixels / 2).toString())
+        }
+        if (binding.inputTapY.text.isNullOrBlank()) {
+            binding.inputTapY.setText((metrics.heightPixels / 2).toString())
+        }
+    }
+
+    private fun performLocalTap() {
+        val svc = TapAccessibilityService.instance
+        if (svc == null) {
+            showLocalTapError(getString(R.string.local_tap_accessibility_required))
+            return
+        }
+
+        val x = binding.inputTapX.text?.toString()?.trim()?.toFloatOrNull()
+        val y = binding.inputTapY.text?.toString()?.trim()?.toFloatOrNull()
+        if (x == null || y == null) {
+            showLocalTapError(getString(R.string.local_tap_invalid_number))
+            return
+        }
+
+        val metrics = resources.displayMetrics
+        if (x < 0f || y < 0f || x > metrics.widthPixels || y > metrics.heightPixels) {
+            showLocalTapError(
+                getString(R.string.local_tap_out_of_bounds, metrics.widthPixels, metrics.heightPixels)
+            )
+            return
+        }
+
+        val ok = svc.tap(x, y)
+        val result = getString(
+            if (ok) R.string.local_tap_success else R.string.local_tap_failed,
+            x.toInt(),
+            y.toInt()
+        )
+        binding.tvLocalTapResult.text = result
+        TapBus.lastTap = "(${x.toInt()}, ${y.toInt()}) ${if (ok) "OK" else "FAIL"} (LOCAL)"
+        TapBus.notifyChanged()
+    }
+
+    private fun showLocalTapError(message: String) {
+        binding.tvLocalTapResult.text = message
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
     private fun ensureNotificationPermission() {

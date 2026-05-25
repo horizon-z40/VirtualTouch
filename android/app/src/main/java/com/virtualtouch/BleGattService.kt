@@ -272,7 +272,11 @@ class BleGattService(private val ctx: Context) {
         if (x < 0 || y < 0 || x > metrics.widthPixels || y > metrics.heightPixels) {
             sendAck(device, id, false, "INVALID_COORDINATE"); return
         }
-        val duration = if (longPress) obj.optLong("duration", 600L) else 50L
+        val duration = if (longPress) {
+            obj.optLong("duration", 600L)
+        } else {
+            TapAccessibilityService.DEFAULT_TAP_DURATION_MS
+        }
         mainHandler.post {
             val ok = svc.tap(x, y, duration)
             TapBus.lastTap = "(${x.toInt()}, ${y.toInt()}) ${if (ok) "OK" else "FAIL"} (BLE)"

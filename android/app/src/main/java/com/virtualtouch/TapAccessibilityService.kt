@@ -41,7 +41,7 @@ class TapAccessibilityService : AccessibilityService() {
      * @param duration 持续时间（毫秒），>=1
      * @return true 表示成功提交手势
      */
-    fun tap(x: Float, y: Float, duration: Long = 50L): Boolean {
+    fun tap(x: Float, y: Float, duration: Long = DEFAULT_TAP_DURATION_MS): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
             Log.w(TAG, "dispatchGesture requires API 24+")
             return false
@@ -61,6 +61,7 @@ class TapAccessibilityService : AccessibilityService() {
 
     companion object {
         private const val TAG = "TapAccessibility"
+        const val DEFAULT_TAP_DURATION_MS = 300L
 
         @Volatile
         var instance: TapAccessibilityService? = null

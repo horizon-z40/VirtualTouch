@@ -4,18 +4,38 @@ import Foundation
 enum PresetStore {
 
     private static let presetsKey = "vt.presets"
+    private static let defaultPresetMigrationKey = "vt.defaultPreset.2700x1950.v1"
     private static let hostKey = "vt.host"
     private static let portKey = "vt.port"
 
     static func loadPresets() -> [Preset] {
-        guard let data = UserDefaults.standard.data(forKey: presetsKey) else { return [] }
-        return (try? JSONDecoder().decode([Preset].self, from: data)) ?? []
+        let presets: [Preset]
+        if let data = UserDefaults.standard.data(forKey: presetsKey) {
+            presets = (try? JSONDecoder().decode([Preset].self, from: data)) ?? []
+        } else {
+            presets = []
+        }
+        return migrateDefaultPresetIfNeeded(presets)
     }
 
     static func savePresets(_ presets: [Preset]) {
         if let data = try? JSONEncoder().encode(presets) {
             UserDefaults.standard.set(data, forKey: presetsKey)
         }
+    }
+
+    private static func migrateDefaultPresetIfNeeded(_ presets: [Preset]) -> [Preset] {
+        guard !UserDefaults.standard.bool(forKey: defaultPresetMigrationKey) else {
+            return presets
+        }
+
+        var migrated = presets
+        if !migrated.contains(where: { $0.id == Preset.defaultTapID }) {
+            migrated.insert(Preset.defaultTap, at: 0)
+        }
+        savePresets(migrated)
+        UserDefaults.standard.set(true, forKey: defaultPresetMigrationKey)
+        return migrated
     }
 
     static func loadHost() -> String {

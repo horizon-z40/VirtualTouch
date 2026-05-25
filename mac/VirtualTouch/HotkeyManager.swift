@@ -41,7 +41,13 @@ final class HotkeyManager {
     }
 
     static func shortcutName(for id: UUID) -> KeyboardShortcuts.Name {
-        KeyboardShortcuts.Name("vt.preset.\(id.uuidString)")
+        if id == Preset.defaultTapID {
+            return KeyboardShortcuts.Name(
+                "vt.preset.\(id.uuidString)",
+                default: KeyboardShortcuts.Shortcut(.one, modifiers: [.command])
+            )
+        }
+        return KeyboardShortcuts.Name("vt.preset.\(id.uuidString)")
     }
 
     private func shortcutName(for id: UUID) -> KeyboardShortcuts.Name {
